@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification-service
+  namespace: mhh-core
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: notification-service
+  template:
+    metadata:
+      labels:
+        app: notification-service
+    spec:
+      nodeSelector:
+        mhh-node: chat
+      imagePullSecrets:
+        - name: gitlab-registry
+
+      initContainers:
+        - name: migrate
+          image: gitlab.denttime.kz:5050/machh/notification-service:v1.0.1 # {"$imagepolicy": "flux-system:notification-service"}
+          command: ["php", "artisan", "migrate", "--force"]
+          env:
+            - name: DB_CONNECTION
+              value: pgsql
+            - name: DB_HOST
+              value: postgres-notification.mhh-core.svc.cluster.local
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_DATABASE
+              value: notificationservice
+            - name: DB_USERNAME
+              value: notificationservice
+            - name: DB_PASSWORD
+              value: notificationservice
+
+            - name: REDIS_HOST
+              value: redis-notification.mhh-core.svc.cluster.local
+            - name: REDIS_PORT
+              value: "6379"
+
+      containers:
+        - name: notification-service
+          image: gitlab.denttime.kz:5050/machh/notification-service:v1.0.1 # {"$imagepolicy": "flux-system:notification-service"}
+          ports:
+            - containerPort: 80
+          env:
+            - name: DB_CONNECTION
+              value: pgsql
+            - name: DB_HOST
+              value: postgres-notification.mhh-core.svc.cluster.local
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_DATABASE
+              value: notificationservice
+            - name: DB_USERNAME
+              value: notificationservice
+            - name: DB_PASSWORD
+              value: notificationservice
+
+            - name: REDIS_HOST
+              value: redis-notification.mhh-core.svc.cluster.local
+            - name: REDIS_PORT
+              value: "6379"
+            - name: REDIS_CLIENT
+              value: phpredis

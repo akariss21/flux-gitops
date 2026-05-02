@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-service
+  namespace: mhh-core
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: auth-service
+  template:
+    metadata:
+      labels:
+        app: auth-service
+    spec:
+      imagePullSecrets:
+        - name: gitlab-registry
+      initContainers:
+        - name: migrate
+          image: gitlab.denttime.kz:5050/machh/auth-service:v1.0.15 # {"$imagepolicy": "flux-system:auth-service"}
+          command: ["php", "artisan", "migrate", "--force"]
+          env:
+            - name: DB_CONNECTION
+              value: pgsql
+            - name: DB_HOST
+              value: postgres-auth.mhh-core.svc.cluster.local
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_DATABASE
+              value: authservice
+            - name: DB_USERNAME
+              value: authservice
+            - name: DB_PASSWORD
+              value: authservice
+            - name: REDIS_HOST
+              value: redis-auth.mhh-core.svc.cluster.local
+            - name: REDIS_PORT
+              value: "6379"
+      containers:
+        - name: auth-service
+          image: gitlab.denttime.kz:5050/machh/auth-service:v1.0.15 # {"$imagepolicy": "flux-system:auth-service"}
+          ports:
+            - containerPort: 80
+          env:
+            - name: DB_CONNECTION
+              value: pgsql
+            - name: DB_HOST
+              value: postgres-auth.mhh-core.svc.cluster.local
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_DATABASE
+              value: authservice
+            - name: DB_USERNAME
+              value: authservice
+            - name: DB_PASSWORD
+              value: authservice
+            - name: REDIS_HOST
+              value: redis-auth.mhh-core.svc.cluster.local
+            - name: REDIS_PORT
+              value: "6379"
+            - name: REDIS_CLIENT
+              value: phpredis

@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: threads-service
+  namespace: mhh-core
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: threads-service
+  template:
+    metadata:
+      labels:
+        app: threads-service
+    spec:
+      nodeSelector:
+        mhh-node: threads
+      imagePullSecrets:
+        - name: gitlab-registry
+
+      initContainers:
+        - name: migrate
+          image: gitlab.denttime.kz:5050/machh/threads-service:v1.0.0 # {"$imagepolicy": "flux-system:threads-service"}
+          command: ["php", "artisan", "migrate", "--force"]
+          env:
+            - name: DB_CONNECTION
+              value: pgsql
+            - name: DB_HOST
+              value: postgres-threads.mhh-core.svc.cluster.local
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_DATABASE
+              value: threadsservice
+            - name: DB_USERNAME
+              value: threadsservice
+            - name: DB_PASSWORD
+              value: threadsservice
+            - name: REDIS_HOST
+              value: redis-threads.mhh-core.svc.cluster.local
+            - name: REDIS_PORT
+              value: "6379"
+
+      containers:
+        - name: threads-service
+          image: gitlab.denttime.kz:5050/machh/threads-service:v1.0.0 # {"$imagepolicy": "flux-system:threads-service"}
+          ports:
+            - containerPort: 80
+          env:
+            - name: DB_CONNECTION
+              value: pgsql
+            - name: DB_HOST
+              value: postgres-threads.mhh-core.svc.cluster.local
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_DATABASE
+              value: threadsservice
+            - name: DB_USERNAME
+              value: threadsservice
+            - name: DB_PASSWORD
+              value: threadsservice
+            - name: REDIS_HOST
+              value: redis-threads.mhh-core.svc.cluster.local
+            - name: REDIS_PORT
+              value: "6379"
+            - name: REDIS_CLIENT
+              value: phpredis

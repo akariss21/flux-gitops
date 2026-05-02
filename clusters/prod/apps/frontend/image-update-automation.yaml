@@ -1,0 +1,24 @@
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageUpdateAutomation
+metadata:
+  name: frontend
+  namespace: flux-system
+spec:
+  interval: 1m
+  sourceRef:
+    kind: GitRepository
+    name: gitops
+  git:
+    checkout:
+      ref:
+        branch: main
+    commit:
+      author:
+        name: flux-bot
+        email: flux@denttime.kz
+      messageTemplate: "Update frontend image to {{ .Updated.Images }}"
+    push:
+      branch: main
+  update:
+    path: ./clusters/prod/apps/frontend
+    strategy: Setters

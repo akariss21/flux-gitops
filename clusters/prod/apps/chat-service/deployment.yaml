@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chat-service
+  namespace: mhh-core
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: chat-service
+  template:
+    metadata:
+      labels:
+        app: chat-service
+    spec:
+      nodeSelector:
+        mhh-node: chat
+      imagePullSecrets:
+        - name: gitlab-registry
+
+      initContainers:
+        - name: migrate
+          image: gitlab.denttime.kz:5050/machh/chat-service:v1.0.1 # {"$imagepolicy": "flux-system:chat-service"}
+          command: ["php", "artisan", "migrate", "--force"]
+          env:
+            - name: DB_CONNECTION
+              value: pgsql
+            - name: DB_HOST
+              value: postgres-chat.mhh-core.svc.cluster.local
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_DATABASE
+              value: chatservice
+            - name: DB_USERNAME
+              value: chatservice
+            - name: DB_PASSWORD
+              value: chatservice
+
+            - name: REDIS_HOST
+              value: redis-chat.mhh-core.svc.cluster.local
+            - name: REDIS_PORT
+              value: "6379"
+
+      containers:
+        - name: chat-service
+          image: gitlab.denttime.kz:5050/machh/chat-service:v1.0.1 # {"$imagepolicy": "flux-system:chat-service"}
+          ports:
+            - containerPort: 80
+          env:
+            - name: DB_CONNECTION
+              value: pgsql
+            - name: DB_HOST
+              value: postgres-chat.mhh-core.svc.cluster.local
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_DATABASE
+              value: chatservice
+            - name: DB_USERNAME
+              value: chatservice
+            - name: DB_PASSWORD
+              value: chatservice
+
+            - name: REDIS_HOST
+              value: redis-chat.mhh-core.svc.cluster.local
+            - name: REDIS_PORT
+              value: "6379"
+            - name: REDIS_CLIENT
+              value: phpredis

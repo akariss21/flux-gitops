@@ -1,0 +1,11 @@
+apiVersion: image.toolkit.fluxcd.io/v1beta2
+kind: ImageRepository
+metadata:
+  name: respond-service
+  namespace: flux-system
+spec:
+  image: gitlab.denttime.kz:5050/machh/respond-service
+  interval: 1m
+  insecure: true
+  secretRef:
+    name: gitlab-registry

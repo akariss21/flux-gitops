@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: threads-service
+  namespace: mhh-core
+spec:
+  selector:
+    app: threads-service
+  ports:
+    - port: 9000
+      targetPort: 80

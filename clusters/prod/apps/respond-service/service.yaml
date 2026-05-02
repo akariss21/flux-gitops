@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: respond-service
+  namespace: mhh-core
+spec:
+  selector:
+    app: respond-service
+  ports:
+    - port: 9000
+      targetPort: 80
+
